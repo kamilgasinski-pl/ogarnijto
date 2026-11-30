@@ -302,7 +302,7 @@ export function Planer({ tryb, tydzien, rodzinaId, dzis, przedmioty: p0, testy =
                     return (
                       <div
                         key={d.id}
-                        className={`pointer-events-none absolute ${nakladaSie ? (tylkoOdwolane ? "left-[26%] right-0.5 z-20" : "left-[46%] right-0.5 z-20") : "inset-x-0.5 z-[5]"} overflow-hidden rounded-md border border-dashed ${STYL_KIERUNKU[d.kierunek].planer} px-1.5 text-xs shadow-sm ${d.odwolany ? "text-gray-500" : ""}`}
+                        className={`pointer-events-none absolute ${nakladaSie ? (tylkoOdwolane ? "left-[26%] right-0.5 z-20" : "left-[46%] right-0.5 z-20") : "inset-x-0.5 z-[5]"} overflow-hidden rounded-md border border-dashed ${STYL_KIERUNKU[d.kierunek].planer} px-1.5 text-[11px] shadow-sm ${d.odwolany ? "text-gray-500" : ""}`}
                         style={{
                           top: (d.start - godzOd) * PPM,
                           height: wys,
@@ -337,14 +337,14 @@ export function Planer({ tryb, tydzien, rodzinaId, dzis, przedmioty: p0, testy =
                               <IkonaDojazdu rodzaj={d.rodzaj} kierunek={d.kierunek} size={12} className="shrink-0" />
                               <span className="break-words">{d.tytul}</span>
                             </p>
-                            <p className={`flex flex-wrap items-center gap-x-1 text-[11px] ${STYL_KIERUNKU[d.kierunek].czas}`}>
+                            <p className={`flex flex-wrap items-center gap-x-1 text-[10px] leading-tight ${STYL_KIERUNKU[d.kierunek].czas}`}>
                               <span>
                                 {czas}
                                 {d.odwolany && " · odwołany"}
                               </span>
                               {imieOsoby && (kolorOs ? <ZnacznikOsoby kolor={kolorOs} imie={imieOsoby} /> : <span>· {imieOsoby}</span>)}
                             </p>
-                            {d.notatka && <p className="whitespace-pre-line text-[10px] leading-tight text-gray-500">{d.notatka}</p>}
+                            {d.notatka && <p className="whitespace-pre-line text-[9px] leading-tight text-gray-500">{d.notatka}</p>}
                           </div>
                         ) : (
                           <p className={`flex h-full items-center gap-1 ${d.wyjatek ? "pr-6" : ""} font-semibold leading-tight ${d.odwolany ? "line-through" : ""}`}>
