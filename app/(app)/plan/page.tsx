@@ -147,7 +147,7 @@ export default async function PlanPage({ searchParams }: Props) {
           koniec: koniecNaPlanie(x),
           odwolany: x.odwolany,
           zmieniony: x.zmieniony,
-          notatka: x.wyjatek?.notatka ?? null,
+          notatka: x.wyjatek?.notatka || x.dojazd.opis || null,
           wyjatek: {
             dojazdId: x.dojazd.id,
             data: x.data,
