@@ -79,6 +79,22 @@ export function Planer({ tryb, tydzien, rodzinaId, dzis, przedmioty: p0, testy =
     return () => window.removeEventListener("planer-zdjecie", f);
   }, []);
 
+  // Aktualna godzina (czas polski) do czerwonej linii „teraz”; ustawiana po stronie przeglądarki, co minutę.
+  const [teraz, setTeraz] = useState<number | null>(null);
+  useEffect(() => {
+    const licz = () => {
+      const c = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+      const g = (t: string) => Number(c.find((x) => x.type === t)?.value ?? 0);
+      setTeraz(g("hour") * 60 + g("minute"));
+    };
+    const start = setTimeout(licz, 0);
+    const t = setInterval(licz, 60_000);
+    return () => {
+      clearTimeout(start);
+      clearInterval(t);
+    };
+  }, []);
+
   const jestTydzien = tryb === "tydzien";
   const tabela = jestTydzien ? "bloki_planu" : "bloki_szablonu";
   const kolumnyDb = jestTydzien ? KOLUMNY_TYGODNIA : KOLUMNY_SZABLONU;
@@ -230,7 +246,7 @@ export function Planer({ tryb, tydzien, rodzinaId, dzis, przedmioty: p0, testy =
           <button
             key={n}
             onClick={() => setDzien(n)}
-            className={`flex-1 rounded-full py-1.5 text-sm ${dzien === n ? "bg-gray-900 text-white" : "bg-gray-200 text-gray-700"}`}
+            className={`flex-1 rounded-full py-1.5 text-sm ${dzien === n ? "bg-gray-900 text-white" : "bg-gray-200 text-gray-700"} ${jestTydzien && dodajDni(tydzien, n - 1) === dzis ? "ring-2 ring-red-500" : ""}`}
           >
             {DNI_KROTKO[n - 1]}
             {jestTydzien && (
@@ -268,10 +284,10 @@ export function Planer({ tryb, tydzien, rodzinaId, dzis, przedmioty: p0, testy =
           return (
             <div
               key={n}
-              className={`${dzien === n ? "block" : "hidden"} group-data-[zdjecie]/z:block! min-w-0 flex-1 border-r border-gray-100 last:border-r-0 md:block md:min-w-[8.5rem]`}
+              className={`${dzien === n ? "block" : "hidden"} group-data-[zdjecie]/z:block! min-w-0 flex-1 border-r border-gray-100 last:border-r-0 md:block md:min-w-[8.5rem] ${data === dzis ? "bg-red-50/40" : ""}`}
             >
-              <div className={`hidden h-9 items-center justify-center text-sm font-medium group-data-[zdjecie]/z:flex! md:flex ${data === dzis ? "text-gray-900 underline" : "text-gray-600"}`}>
-                {DNI[n - 1]}
+              <div className={`hidden h-9 items-center justify-center text-sm font-medium group-data-[zdjecie]/z:flex! md:flex ${data === dzis ? "text-red-600 font-bold" : "text-gray-600"}`}>
+                <span className={data === dzis ? "rounded-full bg-red-50 px-2 py-0.5 ring-1 ring-red-200" : ""}>{DNI[n - 1]}</span>
                 {data && <span className="ml-1 text-xs font-normal text-gray-400">{dzienMiesiac(data)}</span>}
               </div>
               <div
@@ -286,6 +302,15 @@ export function Planer({ tryb, tydzien, rodzinaId, dzis, przedmioty: p0, testy =
                     style={{ top: (m - godzOd) * PPM }}
                   />
                 ))}
+                {data === dzis && teraz !== null && teraz >= godzOd && teraz <= godzDo && (
+                  <div
+                    data-bez-zdjecia
+                    className="pointer-events-none absolute inset-x-0 z-30 border-t-2 border-red-500"
+                    style={{ top: (teraz - godzOd) * PPM }}
+                  >
+                    <span className="absolute -left-1 -top-[5px] h-2 w-2 rounded-full bg-red-500" />
+                  </div>
+                )}
                 {dojazdy
                   .filter((d) => d.dzien === n)
                   .map((d) => {
