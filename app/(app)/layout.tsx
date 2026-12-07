@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { Bus, CalendarDays, ClipboardPaste, Home, ListChecks, LogOut, MoreHorizontal, Repeat, ShoppingCart, Users } from "lucide-react";
 import { wymagajRodziny } from "@/lib/auth";
 
@@ -22,10 +23,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="hidden w-56 shrink-0 flex-col border-r border-gray-200 bg-white p-4 md:flex">
         <p className="mb-6 text-xl font-bold">OgarnijTo!</p>
         <nav className="flex flex-1 flex-col gap-1">
-          {linki.filter((l) => l.href !== "/zakupy" || osoba.rola === "rodzic").map(({ href, etykieta, ikona: Ikona }) => (
-            <Link key={href} href={href} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100">
+          {linki.map(({ href, etykieta, ikona: Ikona }) => (
+            <NavLink key={href} href={href} aktywna="bg-gray-100 font-semibold text-gray-900" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-gray-100">
               <Ikona size={16} /> {etykieta}
-            </Link>
+            </NavLink>
           ))}
         </nav>
         <p className="mb-2 px-3 text-sm text-gray-500">{osoba.imie}</p>
@@ -39,10 +40,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex-1 p-4 pb-24 md:p-8 md:pb-8">{children}</div>
 
       <nav className="fixed inset-x-0 bottom-0 flex justify-around border-t border-gray-200 bg-white py-2 md:hidden">
-        {linki.filter((l) => l.glowny && (l.href !== "/zakupy" || osoba.rola === "rodzic")).map(({ href, etykieta, ikona: Ikona }) => (
-          <Link key={href} href={href} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 text-[10px] text-gray-700">
+        {linki.filter((l) => l.glowny).map(({ href, etykieta, ikona: Ikona }) => (
+          <NavLink key={href} href={href} aktywna="font-bold text-gray-900" className="flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 text-[10px] text-gray-500">
             <Ikona size={20} /> {etykieta}
-          </Link>
+          </NavLink>
         ))}
         <details className="relative flex min-w-0 flex-1 flex-col items-center">
           <summary className="flex min-w-0 cursor-pointer list-none flex-col items-center gap-0.5 px-1 text-[10px] text-gray-700 [&::-webkit-details-marker]:hidden">

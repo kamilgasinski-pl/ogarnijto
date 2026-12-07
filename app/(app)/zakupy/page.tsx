@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { wymagajRodziny } from "@/lib/auth";
 import { dodajDni, dzisiaj } from "@/lib/dates";
 import { KOLUMNY_PODZADAN, KOLUMNY_ZADAN, type OsobaMini, type Podzadanie, type Zadanie } from "@/lib/zadania";
@@ -6,7 +5,6 @@ import { Zakupy } from "./zakupy";
 
 export default async function ZakupyPage() {
   const { supabase, osoba } = await wymagajRodziny();
-  if (osoba.rola !== "rodzic") redirect("/"); // zakupy tylko dla rodziców
   const dzis = dzisiaj();
   const { data: osobyDb } = await supabase.from("osoby").select("id, imie, rola").order("created_at");
   // Otwarte listy (także po terminie) i zakończone z ostatnich dwóch tygodni.
@@ -32,7 +30,7 @@ export default async function ZakupyPage() {
       <div>
         <h1 className="text-3xl font-bold">Zakupy</h1>
         <p className="text-gray-500">
-          Wspólne listy zakupów. Każdy dopisuje, czego potrzebuje, a osoba robiąca zakupy ma wszystko w jednym miejscu.
+          Wspólne listy zakupów. Każdy dopisuje, czego potrzebuje (listy zakładają rodzice), a osoba robiąca zakupy ma wszystko w jednym miejscu.
         </p>
       </div>
       <Zakupy
@@ -42,6 +40,7 @@ export default async function ZakupyPage() {
         rodzinaId={osoba.rodzina_id}
         mojeId={osoba.id}
         dzis={dzis}
+        czyRodzic={osoba.rola === "rodzic"}
       />
     </div>
   );

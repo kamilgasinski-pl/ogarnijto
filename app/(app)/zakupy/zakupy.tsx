@@ -20,9 +20,10 @@ type Props = {
   rodzinaId: string;
   mojeId: string;
   dzis: string;
+  czyRodzic: boolean; // dziecko tylko dopisuje pozycje; listą (zadaniem) zarządzają rodzice
 };
 
-export function Zakupy({ listy: l0, pozycje: p0, osoby, rodzinaId, mojeId, dzis }: Props) {
+export function Zakupy({ listy: l0, pozycje: p0, osoby, rodzinaId, mojeId, dzis, czyRodzic }: Props) {
   const [supabase] = useState(() => createClient());
   const [listy, setListy] = useState(l0);
   const [pozycje, setPozycje] = useState(p0);
@@ -113,7 +114,9 @@ export function Zakupy({ listy: l0, pozycje: p0, osoby, rodzinaId, mojeId, dzis 
             </p>
           </div>
           {zakonczona ? (
-            <Button size="sm" variant="outline" onClick={() => ustawStatus(z, "do_zrobienia")}>Przywróć</Button>
+            czyRodzic && <Button size="sm" variant="outline" onClick={() => ustawStatus(z, "do_zrobienia")}>Przywróć</Button>
+          ) : !czyRodzic ? (
+            <p className="text-sm text-gray-500">Robi zakupy: {robi?.imie ?? "jeszcze nie wiadomo"}</p>
           ) : (
             <div className="flex items-center gap-2 text-sm">
               <span className="text-gray-500">Robi zakupy:</span>
@@ -128,7 +131,7 @@ export function Zakupy({ listy: l0, pozycje: p0, osoby, rodzinaId, mojeId, dzis 
           )}
         </div>
 
-        {zakonczona ? (
+        {zakonczona || !czyRodzic ? (
           z.sklep && <p className="text-sm text-gray-500">Sklep: {z.sklep}</p>
         ) : (
           <div className="flex items-center gap-2 text-sm">
@@ -148,7 +151,7 @@ export function Zakupy({ listy: l0, pozycje: p0, osoby, rodzinaId, mojeId, dzis 
 
         <ListaZakupow zadanieId={z.id} rodzinaId={rodzinaId} pozycje={lista} osoby={osoby} onZmiana={(l) => ustawPozycje(z.id, l)} />
 
-        {!zakonczona && (
+        {!zakonczona && czyRodzic && (
           <div className="flex gap-2">
             <Button size="sm" onClick={() => ustawStatus(z, "zrobione")}>Zakończ zakupy</Button>
             <Button size="sm" variant="outline" onClick={() => usun(z)}>Usuń listę</Button>
@@ -171,6 +174,7 @@ export function Zakupy({ listy: l0, pozycje: p0, osoby, rodzinaId, mojeId, dzis 
         ))}
       </datalist>
 
+      {czyRodzic && (
       <Card>
         <form onSubmit={utworz} className="grid grid-cols-2 gap-3">
           <h2 className="col-span-2 text-lg font-semibold">Nowa lista zakupów</h2>
@@ -198,9 +202,10 @@ export function Zakupy({ listy: l0, pozycje: p0, osoby, rodzinaId, mojeId, dzis 
           <Button type="submit" className="col-span-2" disabled={trwa}>{trwa ? "Tworzę…" : "Utwórz listę"}</Button>
         </form>
       </Card>
+      )}
 
       {otwarte.length === 0 ? (
-        <p className="text-sm text-gray-400">Brak otwartych list. Utwórz nową, a pojawi się u całej rodziny.</p>
+        <p className="text-sm text-gray-400">{czyRodzic ? "Brak otwartych list. Utwórz nową, a pojawi się u całej rodziny." : "Brak otwartej listy zakupów. Poproś rodzica o jej założenie, a wtedy dopiszesz tu produkty."}</p>
       ) : (
         otwarte.map((z) => karta(z))
       )}
